@@ -78,7 +78,7 @@
 
     /* ---------- The list ---------- */
     .list {
-      display: grid; grid-template-columns: repeat(4, 1fr);
+      display: grid; grid-template-columns: repeat(5, 1fr);
       align-items: start; gap: 0;
     }
     .guest {
@@ -93,6 +93,7 @@
     .guest:nth-child(2) { margin-top: 70px; }
     .guest:nth-child(3) { margin-top: 0; }
     .guest:nth-child(4) { margin-top: 90px; }
+    .guest:nth-child(5) { margin-top: 36px; }
 
     .portrait {
       position: relative; aspect-ratio: 3 / 4.4; overflow: hidden;
@@ -218,6 +219,12 @@
         <p class="blurb">Molecules and reactions, <i>in pictures</i>.</p>
         <span class="enter">Enter →</span>
       </a>
+      <a class="guest" href="fashion-game/" data-shape="hanger">
+        <div class="portrait"><span class="no">05</span><div class="shape"></div></div>
+        <h2 class="name">Thread Empire</h2>
+        <p class="blurb">Thrift, redesign and sell, <i>from stall to fashion house</i>.</p>
+        <span class="enter">Enter →</span>
+      </a>
     </nav>
 
     <footer>Home · <span id="year"></span></footer>
@@ -241,7 +248,10 @@
         dress:  '<path d="M50 4a7 7 0 1 1-6 10" fill="none" stroke="#000" stroke-width="3"/>' +
                 '<path d="M50 14 26 26h48z" fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round"/>' +
                 '<path d="M38 28c4 6 20 6 24 0l6 4-4 26c-2 4-4 6-6 8l20 66H22l20-66c-2-2-4-4-6-8l-4-26z"/>',
-        flask:  '<path d="M40 8h20v6h-3v34l30 62c3 7-2 14-9 14H22c-7 0-12-7-9-14l30-62V14h-3z"/>'
+        flask:  '<path d="M40 8h20v6h-3v34l30 62c3 7-2 14-9 14H22c-7 0-12-7-9-14l30-62V14h-3z"/>',
+        hanger: '<path d="M50 30v-7a8 8 0 1 0-8-8" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/>' +
+                '<path d="M50 30 10 52h80z" fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round"/>' +
+                '<path d="M36 54c3 5 25 5 28 0l20 11-7 14-8-4v51H31V75l-8 4-7-14z"/>'
       };
       function maskUrl(inner) {
         var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130">' + inner + '</svg>';

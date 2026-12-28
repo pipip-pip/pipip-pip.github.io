@@ -3,32 +3,320 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0f24">
   <title>Home</title>
   <style>
-    /* Calm colours, and readable on a computer and on an iPhone */
+    /* Mood: midnight glitter fabric, black-and-white magazine page,
+       glitter silhouettes on a pale wall, one red-orange polka-dot accent.
+       Didot and Bodoni come with every Mac and iPhone, so no web fonts. */
+    :root {
+      --night: #0a0f24;
+      --navy: #16225a;
+      --ivory: #f3efe6;
+      --wall: #e4dfd4;
+      --ink: #15151a;
+      --muted: #b9bccb;
+      --red: #c8432b;
+      --display: Didot, "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, serif;
+      --text: "Iowan Old Style", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--night); }
     body {
       margin: 0;
-      padding: 40px 16px;
-      background: #F6F1E7;
-      color: #2E2A25;
-      font-family: Georgia, serif;
-      line-height: 1.7;
-      text-align: center;
+      min-height: 100vh;
+      color: var(--ivory);
+      font-family: var(--text);
+      line-height: 1.55;
+      /* Folds of dark satin, lit from the side */
+      background:
+        radial-gradient(60% 40% at 18% 30%, rgba(60, 90, 200, .35), transparent 70%),
+        radial-gradient(50% 35% at 85% 70%, rgba(70, 100, 210, .28), transparent 70%),
+        radial-gradient(40% 25% at 60% 15%, rgba(200, 170, 150, .10), transparent 70%),
+        linear-gradient(115deg, #070a1a 0%, #121c4c 30%, #060918 48%, #1a2763 66%, #070a1a 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
     }
-    a {
-      display: block;
-      padding: 8px;
-      color: #2E5A6B;
-      font-size: 20px;
+    #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+    main { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 48px 24px 64px; }
+
+    /* ---------- Masthead ---------- */
+    .kicker {
+      display: flex; justify-content: space-between; gap: 16px;
+      font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted);
+      border-bottom: 1px solid rgba(243, 239, 230, .35); padding-bottom: 10px;
+    }
+    h1 {
+      margin: 18px 0 6px;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(72px, 17vw, 210px);
+      line-height: .86;
+      letter-spacing: -.01em;
+      text-align: center;
+      text-transform: uppercase;
+      transform: scaleY(1.18);          /* tall, condensed magazine look */
+      transform-origin: top;
+      margin-bottom: 40px;
+    }
+    .dek {
+      text-align: center; font-style: italic; font-size: 19px; color: var(--ivory);
+      margin: 0 auto 44px; max-width: 34em;
+    }
+    .dek em { color: #ff8a70; font-style: italic; }
+
+    /* Polka-dot ribbon */
+    .dots {
+      height: 22px; margin: 0 0 40px;
+      background-color: var(--red);
+      background-image: radial-gradient(circle, var(--ivory) 3.2px, transparent 3.8px);
+      background-size: 18px 18px;
+      background-position: 0 2px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    }
+
+    /* ---------- The list ---------- */
+    .list {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      align-items: start; gap: 0;
+    }
+    .guest {
+      display: block; color: inherit; text-decoration: none;
+      padding: 0 18px;
+      border-left: 1px solid rgba(243, 239, 230, .28);
+    }
+    .guest:first-child { border-left: 0; padding-left: 0; }
+    .guest:last-child { padding-right: 0; }
+    /* Staggered like portraits pinned at different heights */
+    .guest:nth-child(1) { margin-top: 0; }
+    .guest:nth-child(2) { margin-top: 70px; }
+    .guest:nth-child(3) { margin-top: 0; }
+    .guest:nth-child(4) { margin-top: 90px; }
+
+    .portrait {
+      position: relative; aspect-ratio: 3 / 4.4; overflow: hidden;
+      background: linear-gradient(180deg, #ece8de, var(--wall) 60%, #cfc9bc);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+      transition: transform .5s cubic-bezier(.2, .8, .2, 1), box-shadow .5s;
+    }
+    .guest:nth-child(2) .portrait { aspect-ratio: 3 / 4.8; }
+    .guest:nth-child(3) .portrait { aspect-ratio: 3 / 3.7; }
+    /* Soft window shadow on the wall */
+    .portrait::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(0,0,0,.18), transparent 22%, transparent 78%, rgba(0,0,0,.22));
+    }
+    .no {
+      position: absolute; top: 10px; left: 12px; z-index: 2;
+      font-family: var(--display); font-size: 15px; color: var(--ink); letter-spacing: .08em;
+    }
+    /* The glitter silhouette: a glitter texture cut out by an SVG shape */
+    .shape {
+      position: absolute; inset: 12% 14% 8%;
+      background-color: #0c1030;
+      background-image: var(--glitter);
+      background-size: 260px 260px;
+      -webkit-mask: var(--m) center / contain no-repeat;
+              mask: var(--m) center / contain no-repeat;
+      filter: drop-shadow(0 0 0 transparent);
+      transition: background-position 1.2s ease;
+    }
+    .guest:hover .shape, .guest:focus-visible .shape { background-position: 60px -40px; }
+    .guest:hover .portrait, .guest:focus-visible .portrait {
+      transform: translateY(-8px) rotate(-.6deg);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .25);
+    }
+    .guest:focus-visible { outline: 2px solid #ff8a70; outline-offset: 8px; }
+    .twinkle {
+      position: absolute; width: 18px; height: 18px; z-index: 2; pointer-events: none;
+      background:
+        linear-gradient(transparent 47%, #fff 47%, #fff 53%, transparent 53%),
+        linear-gradient(90deg, transparent 47%, #fff 47%, #fff 53%, transparent 53%);
+      -webkit-mask: radial-gradient(circle, #000 15%, transparent 70%);
+              mask: radial-gradient(circle, #000 15%, transparent 70%);
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1) rotate(45deg); }
+    }
+
+    .name {
+      margin: 18px 0 6px;
+      font-family: var(--display); font-weight: 400;
+      font-size: 24px; line-height: 1; letter-spacing: .02em; text-transform: uppercase;
+      transform: scaleY(1.12); transform-origin: top;
+    }
+    .blurb { margin: 0; font-size: 15px; color: #d9dbe6; }
+    .blurb i { color: var(--ivory); }
+    .enter {
+      display: inline-block; margin-top: 10px;
+      font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #ff8a70;
+    }
+    .guest:hover .enter { text-decoration: underline; text-underline-offset: 4px; }
+
+    footer {
+      margin-top: 72px; padding-top: 14px; text-align: center;
+      border-top: 1px solid rgba(243, 239, 230, .35);
+      font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted);
+    }
+
+    /* ---------- Phone ---------- */
+    @media (max-width: 760px) {
+      main { padding: 32px 18px 48px; }
+      .kicker { font-size: 10px; }
+      .dek { font-size: 17px; margin-bottom: 32px; }
+      .list { grid-template-columns: 1fr 1fr; row-gap: 36px; }
+      .guest, .guest:first-child, .guest:last-child { padding: 0 10px; }
+      .guest:nth-child(odd) { border-left: 0; padding-left: 0; }
+      .guest:nth-child(even) { padding-right: 0; }
+      .guest:nth-child(n) { margin-top: 0; }
+      .guest:nth-child(even) { margin-top: 44px; }
+      .name { font-size: 20px; }
+      .blurb { font-size: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .twinkle { animation: none; opacity: .8; }
+      .portrait, .shape { transition: none; }
     }
   </style>
 </head>
 <body>
-  <h1>Home</h1>
-  <!-- No slash at the start of the links, so they stay on this site's address -->
-  <a href="language/">Molty Lingual</a>
-  <a href="dream-journal/">Dream Journal</a>
-  <a href="fashion-study/">Fashion Study</a>
-  <a href="chemistry-study/">Chemistry Study</a>
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <main>
+    <div class="kicker"><span id="issue">N° 01</span><span>Studies &amp; journals</span></div>
+    <h1>Home</h1>
+    <p class="dek">Some things start as a <em>study</em>, and over time become a <em>habit</em>. Tonight's list:</p>
+    <div class="dots" aria-hidden="true"></div>
+
+    <!-- No slash at the start of the links, so they stay on this site's address -->
+    <nav class="list" aria-label="Apps">
+      <a class="guest" href="language/" data-shape="bubble">
+        <div class="portrait"><span class="no">01</span><div class="shape"></div></div>
+        <h2 class="name">Molty Lingual</h2>
+        <p class="blurb">Words and phrases, <i>one topic at a time</i>.</p>
+        <span class="enter">Enter →</span>
+      </a>
+      <a class="guest" href="dream-journal/" data-shape="moon">
+        <div class="portrait"><span class="no">02</span><div class="shape"></div></div>
+        <h2 class="name">Dream Journal</h2>
+        <p class="blurb">Last night, written down <i>before it fades</i>.</p>
+        <span class="enter">Enter →</span>
+      </a>
+      <a class="guest" href="fashion-study/" data-shape="dress">
+        <div class="portrait"><span class="no">03</span><div class="shape"></div></div>
+        <h2 class="name">Fashion Study</h2>
+        <p class="blurb">Class notes, research and <i>the books on my shelf</i>.</p>
+        <span class="enter">Enter →</span>
+      </a>
+      <a class="guest" href="chemistry-study/" data-shape="flask">
+        <div class="portrait"><span class="no">04</span><div class="shape"></div></div>
+        <h2 class="name">Chemistry Study</h2>
+        <p class="blurb">Molecules and reactions, <i>in pictures</i>.</p>
+        <span class="enter">Enter →</span>
+      </a>
+    </nav>
+
+    <footer>Home · <span id="year"></span></footer>
+  </main>
+
+  <script>
+    (function () {
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var now = new Date();
+      document.getElementById('year').textContent =
+        now.toLocaleString('en', { month: 'long' }) + ' ' + now.getFullYear();
+      document.getElementById('issue').textContent =
+        'N° ' + String(now.getDate()).padStart(2, '0');
+
+      /* ---- Silhouettes (used as masks over the glitter) ---- */
+      var SHAPES = {
+        bubble: '<path d="M16 10h58a10 10 0 0 1 10 10v34a10 10 0 0 1-10 10H40l-16 16 2-16H16A10 10 0 0 1 6 54V20a10 10 0 0 1 10-10z"/>' +
+                '<path d="M46 76h40a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8h-6l2 14-16-14H46a8 8 0 0 1-8-8V84a8 8 0 0 1 8-8z"/>',
+        moon:   '<path d="M62 12a52 52 0 1 0 30 92A44 44 0 0 1 62 12z"/>' +
+                '<path d="M78 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="92" cy="62" r="2.5"/>',
+        dress:  '<path d="M50 4a7 7 0 1 1-6 10" fill="none" stroke="#000" stroke-width="3"/>' +
+                '<path d="M50 14 26 26h48z" fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round"/>' +
+                '<path d="M38 28c4 6 20 6 24 0l6 4-4 26c-2 4-4 6-6 8l20 66H22l20-66c-2-2-4-4-6-8l-4-26z"/>',
+        flask:  '<path d="M40 8h20v6h-3v34l30 62c3 7-2 14-9 14H22c-7 0-12-7-9-14l30-62V14h-3z"/>'
+      };
+      function maskUrl(inner) {
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130">' + inner + '</svg>';
+        return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+      }
+
+      /* ---- Glitter texture, drawn once ---- */
+      function glitter(size) {
+        var c = document.createElement('canvas'); c.width = c.height = size;
+        var x = c.getContext('2d');
+        x.fillStyle = '#0b0f2e'; x.fillRect(0, 0, size, size);
+        var cols = ['#ffffff', '#cfe0ff', '#8fb0ff', '#ffd9b0', '#b8ffe6', '#ffb8e0', '#6f86ff'];
+        for (var i = 0; i < size * size / 9; i++) {
+          var r = Math.random();
+          x.globalAlpha = .35 + Math.random() * .65;
+          x.fillStyle = cols[(Math.random() * cols.length) | 0];
+          var s = r < .9 ? 1 : r < .985 ? 2 : 3;
+          x.fillRect(Math.random() * size, Math.random() * size, s, s);
+        }
+        return 'url(' + c.toDataURL() + ')';
+      }
+      document.documentElement.style.setProperty('--glitter', glitter(260));
+
+      document.querySelectorAll('.guest').forEach(function (g, i) {
+        var shape = g.querySelector('.shape');
+        shape.style.setProperty('--m', maskUrl(SHAPES[g.dataset.shape]));
+        // a few sparkles that sit on the silhouette
+        var p = g.querySelector('.portrait');
+        for (var k = 0; k < 3; k++) {
+          var t = document.createElement('span');
+          t.className = 'twinkle';
+          t.style.left = (30 + Math.random() * 40) + '%';
+          t.style.top = (25 + Math.random() * 50) + '%';
+          t.style.animationDelay = (i * .7 + k * 1.1) + 's';
+          p.appendChild(t);
+        }
+      });
+
+      /* ---- Sparkles in the fabric behind everything ---- */
+      var cv = document.getElementById('sky'), ctx = cv.getContext('2d'), dots = [];
+      function size() {
+        var dpr = Math.min(devicePixelRatio || 1, 2);
+        cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var n = Math.round(innerWidth * innerHeight / 2600);
+        dots = [];
+        for (var i = 0; i < n; i++) {
+          var warm = Math.random() < .2;
+          dots.push({
+            x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+            r: Math.random() < .93 ? Math.random() * 1.1 + .3 : Math.random() * 1.8 + 1.2,
+            c: warm ? '255,214,180' : Math.random() < .5 ? '170,195,255' : '255,255,255',
+            ph: Math.random() * 6.28, sp: .4 + Math.random() * 1.6
+          });
+        }
+        if (reduce) draw(0);
+      }
+      function draw(t) {
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        for (var i = 0; i < dots.length; i++) {
+          var d = dots[i];
+          var a = reduce ? .6 : .25 + .75 * Math.pow((Math.sin(t / 1000 * d.sp + d.ph) + 1) / 2, 3);
+          ctx.fillStyle = 'rgba(' + d.c + ',' + a.toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fill();
+          if (d.r > 1.5 && a > .85) {          // the odd star-shaped glint
+            ctx.fillRect(d.x - d.r * 4, d.y - .4, d.r * 8, .8);
+            ctx.fillRect(d.x - .4, d.y - d.r * 4, .8, d.r * 8);
+          }
+        }
+      }
+      function loop(t) { draw(t); requestAnimationFrame(loop); }
+      addEventListener('resize', size);
+      size();
+      if (!reduce) requestAnimationFrame(loop);
+    })();
+  </script>
 </body>
 </html>

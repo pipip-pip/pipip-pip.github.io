@@ -34,7 +34,8 @@
         linear-gradient(160deg, #05060f 0%, #090a1b 40%, #0b0a1c 65%, #04040c 100%);
       background-attachment: fixed;
     }
-    #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    /* Sized to the tallest viewport (address bar hidden), so scrolling on a phone never resizes the sky */
+    #sky { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; z-index: 0; }
 
     main { position: relative; z-index: 1; max-width: 1340px; margin: 0 auto; padding: 28px 28px 18px;
            /* a full-height column: the title at the top, the footer at the bottom, the cards centred between */
@@ -593,9 +594,14 @@
         return w.y0 + Math.sin(x * w.k1 + w.p1 + s * w.v1) * w.a1 + Math.sin(x * w.k2 + w.p2 - s * w.v2) * w.a2;
       }
 
+      // Twinkle speed: calmer on small screens, where fast sparkles feel like flicker
+      var TW = 1, QUICK = 1;
       function size() {
         DPR = Math.min(devicePixelRatio || 1, 2);
-        W = innerWidth; H = innerHeight;
+        var box = cv.getBoundingClientRect();
+        W = Math.round(box.width) || innerWidth; H = Math.round(box.height) || innerHeight;
+        TW = W < 760 ? .4 : 1;          // phones: sparkles fade in and out at 40% speed
+        QUICK = W < 760 ? .5 : 1;       // and the few quick glints are calmed a little more
         cv.width = W * DPR; cv.height = H * DPR;
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
         b1.width = Math.ceil(W / 4); b1.height = Math.ceil(H / 4);
@@ -699,8 +705,8 @@
       function draw(t) {
         ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
         ctx.clearRect(0, 0, W, H);
-        var s = t / 1000, diag = W + H, i, j, a;
-        var band = ((s / 26) % 1) * (diag * 1.6) - diag * .3;
+        var s = t / 1000, ts = s * TW, diag = W + H, i, j, a;   // ts: the clock for twinkling
+        var band = ((ts / 26) % 1) * (diag * 1.6) - diag * .3;
         ctx.drawImage(dust, 0, 0, W, H);
 
         // waves: a faint wash below each, fine strands, then the glitter crest
@@ -722,7 +728,7 @@
           }
           for (j = 0; j < w.dust.length; j++) {
             var g = w.dust[j];
-            a = still ? g.base + .1 : g.base + .5 * w.depth * Math.pow((Math.sin(s * g.sp + g.ph) + 1) / 2, 3);
+            a = still ? g.base + .1 : g.base + .5 * w.depth * Math.pow((Math.sin(ts * g.sp + g.ph) + 1) / 2, 3);
             ctx.fillStyle = 'rgba(' + g.c + ',' + Math.min(a, .85).toFixed(3) + ')';
             ctx.fillRect(g.u, waveY(w, g.u, ws) + g.dy, g.d, g.d);
           }
@@ -733,7 +739,7 @@
           var f = flecks[i];
           if (still) a = f.base + .12;
           else {
-            var tw = Math.pow((Math.sin(s * f.sp + f.ph) + 1) / 2, 2.2);
+            var tw = Math.pow((Math.sin(ts * (f.sp > 1.5 ? f.sp * QUICK : f.sp) + f.ph) + 1) / 2, 2.2);
             var wave = Math.max(0, 1 - Math.abs(f.x * .8 + f.y - band) / (diag * .22));
             a = f.base * .85 + tw * .45 + wave * wave * .25;
           }
@@ -746,7 +752,7 @@
         // round stars
         for (i = 0; i < stars.length; i++) {
           var st = stars[i];
-          a = (.18 + st.z * .55) * (still ? 1 : .65 + .35 * (Math.sin(s * st.sp + st.ph) + 1) / 2);
+          a = (.18 + st.z * .55) * (still ? 1 : .65 + .35 * (Math.sin(ts * (st.sp > 1.3 ? st.sp * QUICK : st.sp) + st.ph) + 1) / 2);
           if (st.z > .35) {                                   // near stars: a big soft halo that swells as they twinkle
             var hr = st.r * (5 + 5 * a);
             ctx.globalCompositeOperation = 'lighter';
@@ -760,7 +766,7 @@
 
         // four-point glints with tapered rays
         for (i = 0; i < glints.length; i++) {
-          var gl = glints[i], kk = (.35 + .65 * gl.z) * (still ? .6 : .2 + Math.pow(Math.max(0, Math.sin(s * gl.sp + gl.ph)), 2) * .7);
+          var gl = glints[i], kk = (.35 + .65 * gl.z) * (still ? .6 : .2 + Math.pow(Math.max(0, Math.sin(ts * (gl.sp > .85 ? gl.sp * QUICK : gl.sp) + gl.ph)), 2) * .7);
           var L = gl.L * (.7 + kk * .5), hr2 = L * .9;
           ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(.55, kk * .8);
           ctx.drawImage(HALO['240,232,214'], gl.x - hr2, gl.y - hr2, hr2 * 2, hr2 * 2);
@@ -791,7 +797,17 @@
         draw(t);
         requestAnimationFrame(loop);
       }
-      addEventListener('resize', size);
+      // Rebuild the sky only when the canvas really changes size (rotating the phone, resizing a window).
+      // On iPhone, scrolling shows and hides the address bar and fires 'resize' constantly;
+      // rebuilding then re-scattered every sparkle, which looked like the screen flickering.
+      var resizeTimer = 0;
+      addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          var box = cv.getBoundingClientRect();
+          if (Math.abs(box.width - W) > 1 || Math.abs(box.height - H) > 1) size();
+        }, 200);
+      });
       applyStill();
       size();
       if (!still) requestAnimationFrame(function (t) { last = t; loop(t); });
